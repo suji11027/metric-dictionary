@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상담 만족도 ERD</title>
+<style>
+  body { font-family: system-ui, "Malgun Gothic", sans-serif; margin: 0 auto; max-width: 960px; padding: 24px 16px; color: #1f2328; background: #fff; line-height: 1.6; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin-top: 32px; }
+  .sub { color: #59636e; margin: 0 0 16px; font-size: .9rem; }
+  .diagram { border: 1px solid #d1d9e0; border-radius: 8px; padding: 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid #d1d9e0; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; }
+  code { background: #f6f8fa; padding: 1px 4px; border-radius: 4px; }
+  ul { padding-left: 20px; }
+</style>
+</head>
+<body>
+<h1>상담 만족도 ERD</h1>
+<p class="sub">csat_survey · support_tickets · agents · customers — 선은 실제 값이 이어지는지 조회로 확인한 것만 그렸음 (2026-11-26 확인)</p>
+
+<div class="diagram">
+<pre class="mermaid">
+erDiagram
+    customers ||--o{ support_tickets : "customer_id (32,789/32,789 일치)"
+    agents ||--|{ support_tickets : "agent_id (32,789/32,789 일치)"
+    support_tickets ||--o| csat_survey : "ticket_id (9,687/9,687 일치)"
+    customers ||--o{ csat_survey : "customer_id (티켓 고객과 100% 같음)"
+
+    csat_survey {
+        VARCHAR survey_id PK
+        VARCHAR ticket_id FK, UK
+        VARCHAR customer_id FK
+        DATE survey_date
+        INTEGER csat "1~5"
+    }
+    support_tickets {
+        VARCHAR ticket_id PK
+        VARCHAR customer_id FK
+        VARCHAR agent_id FK
+    }
+    agents {
+        VARCHAR agent_id PK
+    }
+    customers {
+        VARCHAR customer_id PK
+    }
+</pre>
+</div>
+
+<h2>테이블마다 한 행이 뜻하는 것</h2>
+<table>
+  <tr><th>테이블</th><th>한 행</th><th>행 수</th><th>참고</th></tr>
+  <tr><td><code>csat_survey</code></td><td>설문 응답 1건 (문의 1건에 대한 만족도 응답)</td><td>9,687</td><td>ticket_id 중복 없음 → 문의 하나에 설문은 많아야 1건. csat는 1~5점이고 NULL 없음.</td></tr>
+  <tr><td><code>support_tickets</code></td><td>고객 문의 1건</td><td>32,789</td><td>설문이 달린 문의는 9,687건(약 30%).</td></tr>
+  <tr><td><code>agents</code></td><td>상담원 1명</td><td>120</td><td>120명 모두 문의를 1건 이상 받았음. <code>job_satisfaction</code>은 상담원 직무 만족도라서 고객 상담 만족도와는 다르므로 뺐음.</td></tr>
+  <tr><td><code>customers</code></td><td>고객 1명</td><td>50,000</td><td>문의한 고객 23,398명, 설문에 응답한 고객 8,730명.</td></tr>
+</table>
+
+<h2>참고</h2>
+<ul>
+  <li><code>csat_survey.customer_id</code>는 같은 행 ticket_id에 해당하는 티켓의 customer_id와 9,687건 모두 같음. 그래서 customers와 바로 이어지는 선은 티켓을 거치는 경로와 겹침.</li>
+  <li><code>metrics/</code>에 상담 만족도 정의서가 없어서, 그림에는 키와 <code>csat</code>, <code>survey_date</code>만 넣었음. 채널·유형별로 나눠 볼지 등 지표 정의는 따로 정해야 함.</li>
+</ul>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: "default", er: { useMaxWidth: true } });</script>
+</body>
+</html>

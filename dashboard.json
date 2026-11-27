@@ -1,0 +1,12 @@
+{
+  "top": [
+    "month_end_retained_customers",
+    "monthly_billing_total",
+    "active_customer_rate"
+  ],
+  "trend": [
+    "revenue_per_customer",
+    "new_customers",
+    "csat_satisfaction_rate"
+  ]
+}
